@@ -1,0 +1,175 @@
+import time
+
+
+class Mensagem:
+  """Representa o protocolo de comunicação entre os agentes."""
+
+  def __init__(self, remetente, destinatario, conteudo, contexto=None):
+    self.remetente = remetente
+    self.destinatario = destinatario
+    self.conteudo = conteudo
+    self.contexto = contexto or {}
+
+  def exibir_log(self):
+    print(
+        f"\n[COMUNICAÇÃO] {self.remetente} ---> {self.destinatario}"
+    )
+    print(f"   Payload: '{self.conteudo}'")
+
+
+class AgenteTecnico:
+  """Agente Especialista: Resolve problemas de sistema, login e erros."""
+
+  def __init__(self):
+    self.nome = "Agente_Tecnico"
+
+  def processar(self, mensagem: Mensagem) -> Mensagem:
+    print(f"[{self.nome}] Analisando problema técnico...")
+    time.sleep(1)
+
+    texto = mensagem.conteudo.lower()
+    if "senha" in texto or "login" in texto:
+      solucao = (
+          "Diagnóstico: Bloqueio de credencial. Ação: Link de redefinição"
+          " enviado para o e-mail cadastrado."
+      )
+    elif "erro" in texto or "lento" in texto or "fora" in texto:
+      solucao = (
+          "Diagnóstico: Instabilidade no servidor regional. Ação: Cache"
+          " limpo e rota atualizada."
+      )
+    else:
+      solucao = (
+          "Diagnóstico: Chamado técnico nível 2 aberto. Protocolo #TEC-904."
+      )
+
+    resposta = Mensagem(
+        remetente=self.nome,
+        destinatario=mensagem.remetente,
+        conteudo=solucao,
+        contexto={"categoria": "Suporte Técnico", "resolvido": True},
+    )
+    resposta.exibir_log()
+    return resposta
+
+
+class AgenteFinanceiro:
+  """Agente Especialista: Resolve dúvidas de pagamento, boleto e estorno."""
+
+  def __init__(self):
+    self.nome = "Agente_Financeiro"
+
+  def processar(self, mensagem: Mensagem) -> Mensagem:
+    print(f"[{self.nome}] Consultando regras financeiras...")
+    time.sleep(1)
+
+    texto = mensagem.conteudo.lower()
+    if "boleto" in texto or "fatura" in texto or "pagar" in texto:
+      solucao = (
+          "Status: Fatura em aberto identificada. Ação: Segunda via com código"
+          " de barras gerada."
+      )
+    elif "reembolso" in texto or "estorno" in texto or "cancelar" in texto:
+      solucao = (
+          "Status: Elegível para estorno (prazo < 7 dias). Ação: Devolução"
+          " solicitada ao gateway."
+      )
+    else:
+      solucao = (
+          "Status: Encaminhado para auditoria financeira. Protocolo #FIN-302."
+      )
+
+    resposta = Mensagem(
+        remetente=self.nome,
+        destinatario=mensagem.remetente,
+        conteudo=solucao,
+        contexto={"categoria": "Financeiro", "resolvido": True},
+    )
+    resposta.exibir_log()
+    return resposta
+
+
+class AgenteOrquestrador:
+  """Agente Principal: Recebe a demanda, delega ao especialista e entrega a resposta."""
+
+  def __init__(self):
+    self.nome = "Agente_Orquestrador"
+    self.especialista_tecnico = AgenteTecnico()
+    self.especialista_financeiro = AgenteFinanceiro()
+
+  def classificar_intencao(self, texto: str) -> str:
+    texto = texto.lower()
+    palavras_tech = ["senha", "login", "erro", "sistema", "lento", "acesso"]
+    palavras_fin = [
+        "boleto",
+        "fatura",
+        "reembolso",
+        "estorno",
+        "pagar",
+        "cobrança",
+    ]
+
+    if any(p in texto for p in palavras_tech):
+      return "TECNICO"
+    elif any(p in texto for p in palavras_fin):
+      return "FINANCEIRO"
+    return "GERAL"
+
+  def atender_cliente(self, solicitacao_cliente: str):
+    print("=" * 60)
+    print(f"NOVA SOLICITAÇÃO DO CLIENTE: '{solicitacao_cliente}'")
+    print("=" * 60)
+
+    print(f"[{self.nome}] Identificando intenção da mensagem...")
+    intencao = self.classificar_intencao(solicitacao_cliente)
+
+    if intencao == "TECNICO":
+      msg_para_especialista = Mensagem(
+          self.nome, "Agente_Tecnico", solicitacao_cliente
+      )
+      msg_para_especialista.exibir_log()
+      retorno = self.especialista_tecnico.processar(msg_para_especialista)
+
+    elif intencao == "FINANCEIRO":
+      msg_para_especialista = Mensagem(
+          self.nome, "Agente_Financeiro", solicitacao_cliente
+      )
+      msg_para_especialista.exibir_log()
+      retorno = self.especialista_financeiro.processar(msg_para_especialista)
+
+    else:
+      retorno = Mensagem(
+          self.nome,
+          "Cliente",
+          (
+              "Olá! Não identifiquei um setor específico, mas já direcionei"
+              " sua mensagem para nossa recepção humana."
+          ),
+          contexto={"categoria": "Triagem Geral"},
+      )
+
+    # Consolidação da resposta final ao usuário
+    print(f"\n[{self.nome}] Consolidando resposta final ao cliente...")
+    print("-" * 60)
+    print(f"RESPOSTA FINAL ({retorno.contexto.get('categoria')}):")
+    print(f"Olá! Analisamos seu pedido. {retorno.conteudo}")
+    print("-" * 60 + "\n")
+
+
+# =====================================================================
+# DEMONSTRAÇÃO E TESTES DO SISTEMA
+# =====================================================================
+if __name__ == "__main__":
+  sistema = AgenteOrquestrador()
+
+  # Teste 1: Problema Técnico
+  sistema.atender_cliente("Não consigo fazer login, esqueci minha senha.")
+
+  # Teste 2: Problema Financeiro
+  sistema.atender_cliente(
+      "Preciso da segunda via do meu boleto que venceu ontem."
+  )
+
+  # Teste 3: Solicitação Genérica (Fallback)
+  sistema.atender_cliente(
+      "Gostaria de saber qual o horário de funcionamento da empresa."
