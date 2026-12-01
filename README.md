@@ -5,3 +5,12 @@ Problema resolvido: Automatizar o atendimento inicial de uma empresa de tecnolog
 • Agente Especialista Técnico: Recebe problemas de sistema, acesso ou bugs, consulta uma base de conhecimento técnica e gera o diagnóstico/solução.
 • Agente Especialista Financeiro: Recebe dúvidas sobre faturas, reembolsos ou planos, verifica as regras financeiras e gera a orientação adequada.
    
+
+2. Como Acontece a Comunicação Entre os Agentes
+
+Na implementação abaixo, a comunicação ocorre por troca de mensagens estruturadas (dicionários/JSON) em memória. Cada mensagem trafega com metadados explícitos:
+• remetente: Quem enviou a mensagem.
+• destinatario: Quem deve processar a tarefa.
+• conteudo: O texto da solicitação ou a resposta técnica.
+• status: O estado do processamento (ex: pendente, resolvido).
+Isso simula protocolos reais de sistemas multiagentes (como FIPA-ACL) e facilita a auditoria no terminal durante a demonstração.
