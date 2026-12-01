@@ -1,4 +1,4 @@
-deEle utiliza apenas 3 agentes com papéis bem definidos, evita complexidade desnecessária e torna a comunicação entre eles mait visível durante a apresentacao: 1. O Problema e a Arquitetura dos Agentes
+O sistema utiliza apenas 3 agentes com papéis bem definidos, evita complexidade desnecessária e torna a comunicação entre eles mait visível durante a apresentacao: 1. O Problema e a Arquitetura dos Agentes
 
 Problema resolvido: Automatizar o atendimento inicial de uma empresa de tecnologia, identificando o tipo de problema do cliente (Técnico ou Financeiro), acionando o especialista correto e formulando uma resposta final padronizada.
 • Agente Orquestrador (Principal): Recebe a mensagem do cliente, analisa a intenção, decide qual especialista deve atuar, repassa os dados e consolida a resposta final.
